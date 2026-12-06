@@ -2,7 +2,7 @@
 
 > 课程作业 `06-MVP` 交付物 ｜ 清华大学工程管理硕士（MEM）
 >
-> **在线演示（临时公网链接）**：[{{PUBLIC_URL}}]({{PUBLIC_URL}})
+> **在线演示（临时公网链接）**：[https://7365b41eee4bf8.app.lhr.life](https://7365b41eee4bf8.app.lhr.life)
 > **代码仓库**：<https://github.com/zhangxin524/gapseeker-mvp>
 
 ---
