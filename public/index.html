@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GapSeeker · 文献缺口与选题</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo">GapSeeker<small>从文献里找到能写的研究选题</small></div>
+    <div class="nav">
+      <span id="modeBadge" class="tag" title="分析模式">检测中…</span>
+      <span id="curProj" class="mut"></span>
+      <button id="btnHome">项目列表</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 首页 / 项目列表 ============ -->
+  <section class="pg on" id="page-home">
+    <h1>从文献里找到你能写的研究选题</h1>
+    <p class="mut">导入 30–100 篇中英文献 → 证据抽取 → 研究缺口 → 带证据的选题建议 → 导出 Markdown。</p>
+
+    <div class="card">
+      <h2>新建项目</h2>
+      <div class="row">
+        <input type="text" id="newProjectName" placeholder="给项目起个名字，如：配电网 AI 选题" maxlength="60">
+        <button class="primary" id="btnCreateProject">创建并导入文献</button>
+      </div>
+      <p class="mut">项目保存在本机 mvp/data 目录，重启服务后可继续打开。</p>
+    </div>
+
+    <div class="card">
+      <h2>我的项目</h2>
+      <div id="projectList" class="mut">（加载中…）</div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnRefreshProjects">刷新列表</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>使用顺序</h2>
+      <ol class="steps">
+        <li>新建项目 → 导入文献（PDF / 题录 / 摘要 / BibTeX-RIS-CSV 引文文件）。</li>
+        <li>确认隐私告知 → 查看逐篇解析状态，失败可跳过。</li>
+        <li>填写澄清问题（可选）→ 查看成本预估 → 开始分析。</li>
+        <li>等待进度完成 → 查看报告：一页结论、缺口全景、选题卡片、证据视图。</li>
+        <li>确认/否决选题 → 下载 Markdown 或复制到剪贴板。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 导入页 ============ -->
+  <section class="pg" id="page-import">
+    <h1>导入文献 <span id="importProjName" class="mut"></span></h1>
+
+    <div class="banner info">
+      隐私告知：分析时文献全文将发送给大模型处理（LLM 模式）；离线模式仅在本机处理。请确认后再导入。【PRD §5#16】
+    </div>
+    <label class="checkline">
+      <input type="checkbox" id="privacyCk">
+      我已阅读并同意将文献内容发送给大模型处理
+    </label>
+
+    <div id="importZone">
+      <div class="tabs" id="importTabs">
+        <button class="tab on" data-tab="pdf">上传 PDF</button>
+        <button class="tab" data-tab="meta">题录/DOI 粘贴</button>
+        <button class="tab" data-tab="abs">摘要段落粘贴</button>
+        <button class="tab" data-tab="bib">引文文件导入</button>
+      </div>
+
+      <div class="tabp" id="tab-pdf">
+        <p class="mut">支持多选 PDF；单篇上限 50MB / 500 页。扫描版或加密 PDF 会给出替代导入建议。</p>
+        <div class="row">
+          <input type="file" id="pdfFiles" multiple accept=".pdf,application/pdf">
+          <button id="btnUploadPdf">上传所选 PDF</button>
+        </div>
+      </div>
+
+      <div class="tabp" id="tab-meta" hidden>
+        <p class="mut">每行一条：标题，或「标题|作者|年份|期刊|DOI」。DOI 暂不联网解析（CrossRef 属二期）。</p>
+        <textarea id="metaText" rows="5" placeholder="示例：基于图神经网络的配电网故障定位综述|王磊|2022|电力系统自动化|10.xxxx/xxxxx"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button id="btnAddMeta">添加题录</button>
+        </div>
+      </div>
+
+      <div class="tabp" id="tab-abs" hidden>
+        <p class="mut">粘贴一段或多段摘要（空行分隔）。摘要文献会标记为「仅摘要级」，证据强度自动降级。</p>
+        <textarea id="absText" rows="6" placeholder="粘贴摘要文本；可附标题字段（可选）"></textarea>
+        <div class="row" style="margin-top:6px">
+          <input type="text" id="absTitle" placeholder="标题（可选，单段摘要时生效）" style="max-width:420px">
+          <button id="btnAddAbs">添加为摘要文献</button>
+        </div>
+      </div>
+
+      <div class="tabp" id="tab-bib" hidden>
+        <p class="mut">支持 BibTeX / RIS / EndNote / CSV；自动探测 UTF-8、UTF-8 BOM、GBK 编码；坏行跳过并报告。</p>
+        <div class="row">
+          <input type="file" id="bibFile" accept=".bib,.ris,.txt,.csv,.enw">
+          <button id="btnUploadBib">导入引文文件</button>
+        </div>
+      </div>
+    </div>
+
+    <h2>文献清单（<span id="paperCount">0</span> 篇）</h2>
+    <div class="banner warn" id="lessBanner" hidden>当前少于 30 篇。仍可分析，但结论可能因证据不足而减少或标注「存疑」。</div>
+    <div class="list" id="paperList"><div class="li mut">（空）</div></div>
+    <div id="importFeedback"></div>
+
+    <div class="row" style="margin-top:12px">
+      <button id="btnDemoFill">填充示例文献集（30 篇，含 1 扫描版 / 1 失败）</button>
+      <button class="primary" id="btnToSetup">下一步：分析设置</button>
+      <button id="btnBackHome">返回项目列表</button>
+    </div>
+  </section>
+
+  <!-- ============ 分析设置 ============ -->
+  <section class="pg" id="page-setup">
+    <h1>分析设置 <span id="setupProjName" class="mut"></span></h1>
+
+    <div class="card">
+      <h2>澄清问题（帮助更准，可跳过）【PRD §6.3①】</h2>
+      <div class="kv"><b>1. 研究方向</b><input type="text" id="q1" placeholder="如：电力系统韧性评估、AI 在配电网中的应用"></div>
+      <div class="kv"><b>2. 排除范围</b><input type="text" id="q2" placeholder="不想做的方向（可空）"></div>
+      <div class="kv"><b>3. 偏好方法</b><input type="text" id="q3" placeholder="如：数据驱动、仿真、理论分析（可空）"></div>
+    </div>
+
+    <div class="card">
+      <h2>成本与模型</h2>
+      <div class="kv"><b>文献数</b><span id="setupCount">0 篇</span></div>
+      <div class="kv"><b>分析模式</b><span id="setupMode">检测中…</span></div>
+      <div class="kv"><b>预估成本</b><span id="setupCost">—</span></div>
+      <div class="kv"><b>成本上限参考</b><span>30 篇 $0.1 / 100 篇 $0.2（PRD §9-2 默认值）</span></div>
+      <p class="mut">离线模式不调用外部模型；LLM 模式按配置费率估算，实际以 API 账单为准。超限暂停属二期，本 MVP 仅展示预估与实际用量。</p>
+    </div>
+
+    <div class="banner warn" id="setupWarn" hidden></div>
+
+    <div class="row">
+      <button class="primary" id="btnStartAnalyze">开始分析</button>
+      <button id="btnSetupBack">返回导入</button>
+      <button id="btnSetupHome">返回项目列表</button>
+    </div>
+  </section>
+
+  <!-- ============ 分析进度 ============ -->
+  <section class="pg" id="page-progress">
+    <h1>分析中 <span id="progressProj" class="mut"></span></h1>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b id="stageName">准备</b>
+        <span class="mut" id="etaText">预计剩余 —</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="pbar"><div class="pfill" id="stageFill"></div></div>
+        <span class="small" id="stagePct">0%</span>
+      </div>
+      <p class="mut" id="progressDetail">正在准备分析…</p>
+      <div class="banner bad" id="progressError" hidden></div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="btnViewReport" disabled>查看报告</button>
+        <button id="btnProgressHome">返回项目列表</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>等待期可见：已导入文献（<span id="parsedCount">0</span>/<span id="parsedTotal">0</span>）</h2>
+      <div class="list" id="parsedList"><div class="li mut">（暂无）</div></div>
+    </div>
+  </section>
+
+  <!-- ============ 报告页 ============ -->
+  <section class="pg" id="page-report">
+    <div class="row" style="justify-content:space-between">
+      <h1>分析报告 <span id="reportProj" class="mut"></span></h1>
+      <div class="row">
+        <button class="primary" id="btnExportMd">下载 Markdown</button>
+        <button id="btnCopyMd">复制 Markdown</button>
+        <button id="btnReportHome">返回项目列表</button>
+      </div>
+    </div>
+
+    <div class="banner info" id="modeBanner"></div>
+    <div class="banner info">创新性评估基于<u>本文献集内</u>相对判断，未做全球新颖性检索。【PRD §6.3】</div>
+
+    <div class="card" id="emptyState" hidden>
+      <h2>本次分析没有产出可发布的结论</h2>
+      <div class="banner warn" id="emptyReason"></div>
+      <p class="mut">已解析的文献仍保留在项目中。你可以：</p>
+      <div class="row">
+        <button class="primary" id="btnEmptyImport">补充文献后再跑</button>
+        <button id="btnEmptySetup">调整澄清问题重跑</button>
+        <button id="btnEmptyReport">查看已有解析结果</button>
+      </div>
+    </div>
+
+    <div class="card" id="conclusionCard">
+      <h2>一页结论 <button class="ghost" id="btnCopyConclusion">一键复制</button></h2>
+      <div id="conclusionBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>缺口全景（<span id="gapCount">0</span> 条）</h2>
+      <div id="gapList"></div>
+    </div>
+
+    <div class="card">
+      <h2>选题卡片（<span id="topicCount">0</span> 个）</h2>
+      <div id="topicList"></div>
+    </div>
+
+    <div class="card" id="finalZone" hidden>
+      <h2>最终选题区（已确认）</h2>
+      <div id="finalList"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

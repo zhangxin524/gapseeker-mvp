@@ -1,0 +1,8 @@
+{
+  "deepseekApiKey": "",
+  "model": "deepseek-chat",
+  "pricing": {
+    "inputPerMillionUSD": 0.14,
+    "outputPerMillionUSD": 0.28
+  }
+}
