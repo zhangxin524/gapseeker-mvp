@@ -1,0 +1,91 @@
+:root{
+  --bg:#f4f6fa; --card:#fff; --line:#e3e6ec; --ink:#1a1d24; --muted:#5b6472;
+  --accent:#2f6fd0; --accent-ink:#fff; --ok:#2f9e6e; --warn:#c98a10; --danger:#c0392b;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.6}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#2f6fd0,#5aa0f2);
+  color:#fff;font-weight:700;display:grid;place-items:center;font-size:20px}
+h1{font-size:19px;margin:0;font-weight:700}
+h1 .sub{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
+.tag{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:3px 10px;border-radius:20px;background:#eef1f6;color:#556}
+.badge.ok{background:#e6f5ee;color:#1f7a54}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.n{width:24px;height:24px;border-radius:50%;background:#e8f0fd;color:var(--accent);
+  font-size:13px;font-weight:700;display:grid;place-items:center}
+h2{font-size:16px;margin:0}
+h3.sec{font-size:15px;margin:22px 0 8px;padding-left:9px;border-left:3px solid var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.btn{border:1px solid #cfd6e0;background:#fbfcfe;color:#2b3240;padding:9px 14px;
+  border-radius:8px;font-size:14px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#255fb8;color:#fff}
+.btn.big{padding:11px 26px;font-size:15px;font-weight:600}
+.count{font-size:13px;color:var(--muted)}
+details.paste{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:13.5px;color:var(--accent)}
+textarea{width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);
+  border-radius:8px;font-size:13.5px;line-height:1.55;font-family:inherit;resize:vertical}
+.paperlist{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.paperlist li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;
+  padding:7px 10px;background:#fafbfd;border:1px solid #eef0f4;border-radius:7px}
+.paperlist .st{flex:none;font-size:11.5px;padding:2px 7px;border-radius:9px}
+.st.ok{background:#e6f5ee;color:#1f7a54}
+.st.warn{background:#fdf3e0;color:#96650a}
+.st.err{background:#fdecea;color:#a32b20}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.grid3 label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.grid3 input{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--ink)}
+.status{font-size:13.5px;color:var(--muted)}
+.progress{height:6px;background:#eef1f6;border-radius:4px;overflow:hidden;margin-top:12px}
+.progress #bar{height:100%;width:0;background:linear-gradient(90deg,#2f6fd0,#5aa0f2);transition:width .3s}
+.reporthd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.meta{font-size:12.5px;color:var(--muted);background:#fafbfd;border:1px solid #eef0f4;
+  border-radius:8px;padding:10px 12px;margin:12px 0;line-height:1.7}
+.concl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.concl .box{border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.concl .box h4{margin:0 0 8px;font-size:14px}
+.concl .box ol{margin:0;padding-left:18px;font-size:13.5px}
+.concl .box li{margin-bottom:6px}
+.gap{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:10px}
+.gap h4{margin:0 0 6px;font-size:14.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cat{font-size:11.5px;padding:2px 8px;border-radius:9px;background:#e8f0fd;color:var(--accent)}
+.doubt{font-size:11.5px;padding:2px 8px;border-radius:9px;background:#fdf3e0;color:#96650a}
+.desc{font-size:13.5px;color:#3b4250}
+.evi-list{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.evi-list li{font-size:12.8px;background:#fafbfd;border-left:3px solid #cfd6e0;border-radius:5px;padding:7px 10px}
+.strength{font-weight:600}
+.s-strong{color:#1f7a54}.s-mid{color:#96650a}.s-weak{color:#8b8f98}
+.vote{display:flex;gap:8px;margin-top:10px}
+.vote button{font-size:12.5px;padding:5px 12px;border-radius:6px;border:1px solid #cfd6e0;background:#fff;cursor:pointer}
+.vote button.on{background:#e6f5ee;border-color:#2f9e6e;color:#1f7a54}
+.vote button.on.deny{background:#fdf0f0;border-color:#c0392b;color:#a32b20}
+.topic{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:10px}
+.topic h4{margin:0 0 4px;font-size:14.5px}
+.topic .from{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px}
+.dim{font-size:12.8px;background:#fafbfd;border:1px solid #eef0f4;border-radius:6px;padding:7px 9px}
+.dim b{display:block;font-weight:600;margin-bottom:2px}
+.bar-mini{height:5px;background:#eef1f6;border-radius:3px;margin-top:5px;overflow:hidden}
+.bar-mini i{display:block;height:100%;background:#5aa0f2}
+.evi-detail{font-size:12.5px;background:#fafbfd;border:1px solid #eef0f4;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.evi-detail .ex{color:#2b3240;font-style:italic}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:#8b9199}
+footer p{margin:6px 0}
+@media (max-width:640px){
+  .topbar{padding:12px 14px}
+  .card{padding:14px}
+  .btn.big{width:100%}
+}

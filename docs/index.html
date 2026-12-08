@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GapSeeker · 文献缺口与选题（GitHub Pages 演示）</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">G</span>
+    <div>
+      <h1>GapSeeker<span class="sub">文献缺口挖掘助手</span></h1>
+      <p class="tag">文献输入 → 证据抽取 → 缺口识别 → 带证据的选题建议</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge ok" id="modeBadge">离线启发式 · 无外部调用</span>
+    <span class="badge">MVP v0.3</span>
+  </div>
+</header>
+
+<main>
+  <section class="card step">
+    <div class="stephead"><span class="n">1</span><h2>准备文献</h2></div>
+    <p class="hint">点击下方按钮载入内置示例集（30 篇），或粘贴你自己的摘要段落。所有分析都在浏览器本地完成，不上传任何数据。</p>
+    <div class="row">
+      <button class="btn primary" id="btnDemo">载入内置示例集（30 篇）</button>
+      <button class="btn" id="btnClear">清空文献</button>
+      <span class="count" id="paperCount">0 篇</span>
+    </div>
+    <details class="paste">
+      <summary>粘贴自定义文献（标题 + 摘要，每篇之间空一行）</summary>
+      <textarea id="pasteBox" rows="7" placeholder="示例：
+Deep reinforcement learning for microgrid energy management under scarce data
+Microgrid energy management must cope with limited historical data... However, the reliability ... remain largely unexamined. Future work should build ..."></textarea>
+      <div class="row"><button class="btn" id="btnPaste">加入文献</button></div>
+    </details>
+    <ul class="paperlist" id="paperList"></ul>
+  </section>
+
+  <section class="card step">
+    <div class="stephead"><span class="n">2</span><h2>澄清问题（可选）</h2></div>
+    <div class="grid3">
+      <label>研究方向<input id="q1" placeholder="例：电力系统 AI 可靠性"></label>
+      <label>排除范围<input id="q2" placeholder="例：纯理论综述"></label>
+      <label>偏好方法<input id="q3" placeholder="例：仿真 + 实验"></label>
+    </div>
+  </section>
+
+  <section class="card step">
+    <div class="stephead"><span class="n">3</span><h2>运行分析</h2></div>
+    <div class="row">
+      <button class="btn primary big" id="btnRun">开始分析</button>
+      <span class="status" id="status">等待开始</span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+  </section>
+
+  <section class="card" id="reportCard" hidden>
+    <div class="reporthd">
+      <h2>分析报告</h2>
+      <div class="row">
+        <button class="btn" id="btnExport">导出 Markdown</button>
+        <button class="btn" id="btnCopy">复制到剪贴板</button>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div id="summary"></div>
+    <h3 class="sec">缺口全景</h3>
+    <div id="gaps"></div>
+    <h3 class="sec">选题卡片</h3>
+    <div id="topics"></div>
+    <h3 class="sec">证据视图</h3>
+    <div id="evidence"></div>
+  </section>
+</main>
+
+<footer>
+  <p>本页为 GitHub Pages 静态演示版：核心管线（分块抽取 → 信号聚合 → 缺口识别 → 证据精确子串核验 → 选题 8 维评分）与仓库内 Node 版共享同一套代码逻辑，仅运行在浏览器中、不发起任何外部请求。</p>
+  <p>完整服务版（含 PDF 解析、引文文件导入、LLM 模式）见仓库 README 的本地运行说明。</p>
+</footer>
+
+<script src="./engine.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
