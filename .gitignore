@@ -15,6 +15,9 @@ node_modules/
 npm-debug.log*
 *.log
 
+# ===== 构建产物：由 tools/build-pages-engine.js 在 CI 中生成 =====
+docs/engine.js
+
 # ===== 编辑器与系统文件 =====
 .vscode/
 .idea/
