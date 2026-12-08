@@ -41,5 +41,5 @@ jobs:
           path: ./docs
 
       - name: Deploy
-      - id: deployment
+        id: deployment
         uses: actions/deploy-pages@v4
