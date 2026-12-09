@@ -1,10 +1,10 @@
 # GapSeeker · 文献缺口挖掘助手（MVP v0.3）
 
-> 课程作业 `06-MVP` 交付物 ｜ 清华大学工程管理硕士（MEM）
+> 清华大学 MEM 课程作业 `06-MVP` 交付物
 >
-> **直接操作（GitHub Pages，点击即用）**：<https://zhangxin524.github.io/gapseeker-mvp/>
-> **源码仓库**：<https://github.com/zhangxin524/gapseeker-mvp>
-> **测试报告**：[tests/report.md](tests/report.md)
+> **本仓库就是交付物本体**：<https://github.com/zhangxin524/gapseeker-mvp>
+> **在线直接操作**：<https://zhangxin524.github.io/gapseeker-mvp/>
+> **测试报告**：[tests/report.md](tests/report.md) ｜ **导出样例**：[docs/样例报告-30篇.md](docs/样例报告-30篇.md)
 
 ---
 
@@ -12,115 +12,118 @@
 
 研究者读完几十篇文献，仍要花大量时间回答一个问题：**「这批文献里，还缺什么没人做？」**
 
-GapSeeker 把这个过程做成一条可复现的管线：
+GapSeeker 把这件事做成一条可复现的管线：
 
 ```
-文献输入 → 证据抽取 → 缺口识别 → 带证据的选题建议
+文献输入 → 证据抽取 → 信号聚合 → 缺口识别 → 带证据的选题建议
 ```
 
-核心原则是 **证据先行**：每一条缺口、每一个选题评分维度，都必须挂着原文摘录作为锚点；摘录在原文里做精确子串核验，核验不通过就标记失效并剔除，没有剩余证据的结论**直接不输出**。
+核心原则是 **证据先行**：每条缺口、每个选题评分维度都必须挂着原文摘录作为锚点；摘录在原文里做精确子串核验，核验不通过就标为失效并剔除，剩余证据不足的结论**不输出**（每条缺口要求 ≥2 篇独立文献支撑）。
 
-## 2. 三种打开方式
+## 2. 三种使用方式
 
-| 方式 | 地址 | 能做什么 |
+| 方式 | 入口 | 能做什么 |
 | --- | --- | --- |
-| **A. GitHub Pages 直接操作**（推荐，零依赖） | <https://zhangxin524.github.io/gapseeker-mvp/> | 浏览器里点「载入示例集 → 开始分析」，看缺口/选题/证据、确认否决、导出 Markdown。不需要装任何东西，不需要登录 |
-| **B. 本地运行完整版**（含 PDF、引文文件、LLM） | 见第 4 节 | 上传真实 PDF、BibTeX/RIS/CSV，可选接 DeepSeek |
-| **C. 读代码 / 下载仓库** | <https://github.com/zhangxin524/gapseeker-mvp> | 全部源码与测试报告 |
+| **A. 网页直接操作**（零安装） | <https://zhangxin524.github.io/gapseeker-mvp/> | 点「载入内置示例集」→「开始分析」，看缺口/选题/证据，确认与否决，导出 Markdown |
+| **B. 本地运行完整版** | `git clone` 后 `node server.js`（约 30 秒） | 上传真实 PDF、BibTeX/RIS/CSV 引文文件，可选接入 DeepSeek |
+| **C. 读代码 / 下载仓库** | 本仓库 | 全部源码、测试报告、导出样例 |
 
-### A 与 B 的关系（请对照验收）
+> 若 A 打开提示 **404 Site not found**，表示该仓库的 GitHub Pages 尚未由仓库管理员启用（Settings → Pages → Source 选 `GitHub Actions` 后保存即可）。此时请直接用 B：
+>
+> ```bash
+> git clone https://github.com/zhangxin524/gapseeker-mvp.git
+> cd gapseeker-mvp
+> node server.js        # 或 npm start，默认 http://localhost:8230
+> ```
 
-`docs/` 下的静态演示版**不是重写的 Demo**：它的分析内核 `docs/engine.js` 由仓库内 `lib/extract.js`、`lib/gap.js`、`lib/topic.js` **原样打包**（只移除 `'use strict'` 与模块加载胶水），因此分块抽取、信号聚合、四分类缺口识别、证据精确子串核验、8 维评分与证据锚的算法和 Node 版**逐行一致**。
+### A 与 B 的关系（算法同一份代码）
 
-差异只在「浏览器拿不到的能力」：PDF 二进制解析（PyMuPDF 子进程）、真实引文文件解析、DeepSeek 外部调用、磁盘 JSON 持久化（改为 localStorage）。因此静态版固定为**离线启发式模式 + 摘要级文本**，界面与报告中都明确标注。
+`docs/` 下的静态版**不是另写的 Demo**：浏览器端分析内核 `docs/engine.js` 由仓库内 `lib/extract.js`、`lib/gap.js`、`lib/topic.js` **原样打包**（`tools/build-pages-engine.js` 生成，CI 内构建，不提交生成物）。分块抽取、信号聚合、四分类缺口识别、证据精确子串核验、8 维评分与证据锚，与 Node 版逐行一致。
 
-## 3. 界面怎么操作
+差异只在浏览器拿不到的能力：PDF 二进制解析（PyMuPDF 子进程）、引文文件解析、DeepSeek 外部调用、磁盘 JSON 持久化（改为 localStorage）。因此静态版固定为 **离线启发式 + 摘要级文本**，界面与报告都明确标注。
+
+## 3. 真实运行效果（30 篇示例集）
+
+- 载入 30 篇 → 可参与分析 **28 篇**（1 篇扫描版 PDF 解析失败、1 篇损坏文件，均按错误路径跳过）
+- 产出 **12 条缺口 / 4 个选题**；信号 58 条（支持 47、反向进展 2），证据 28 条，**核验失效 0 条**
+- 全流程约 5 秒，离线模式 $0 API 费用
+
+**Top 3 缺口**
+
+1. [方法] 新能源功率预测模型的在线更新与漂移适应研究不足（3 篇独立证据）
+2. [方法] 小样本与分布漂移场景下电力 AI 模型的可靠性评估方法缺失（3 篇）
+3. [理论] 大模型在电力系统中的可信性与幻觉问题缺乏理论保障（3 篇）
+
+**Top 3 选题**（8 维均值）
+
+1. 新能源功率预测模型的在线更新与漂移自适应方法 — 3.9/5
+2. 面向小样本与分布漂移场景的电力 AI 模型可靠性评估框架 — 3.9/5
+3. 面向电力调度的大模型幻觉检测与可信性保障机制 — 3.4/5
+
+完整导出样例（五段式选题报告 + 证据附录）：[`docs/样例报告-30篇.md`](docs/样例报告-30篇.md)。
+> 说明：导出的 Markdown 是「选题报告」形态——从 12 条缺口里取 Top 3 深挖，每维评分都带证据锚；全量缺口在界面「缺口全景」里可见。
+
+## 4. 界面怎么操作
 
 1. 点 **「载入内置示例集（30 篇）」**（首次打开会自动载入）；
 2. 可填「澄清问题」（研究方向 / 排除范围 / 偏好方法），影响选题的「个人适配」维度；
-3. 点 **「开始分析」** → 依次看到 5 个阶段：逐篇抽取 → 信号聚合 → 缺口识别 → 选题生成 → 证据核验；
-4. 报告页：一页结论（Top 3 缺口 + Top 3 选题）、缺口全景（每条缺口附证据摘录、页码、分块号、强度、核验标记）、选题卡片（8 维评分 + 逐维证据锚）、证据视图；
-5. 对缺口/选题点「确认 / 否决 / 撤销」，导出或复制 Markdown（五段式 + 参考文献表 + 证据附录）。
+3. 点 **「开始分析」** → 五个阶段：逐篇抽取 → 信号聚合 → 缺口识别 → 选题生成 → 证据核验；
+4. 报告页：一页结论（Top 3 缺口 + Top 3 选题）、缺口全景（每条附证据摘录、页码、分块号、强度、核验标记）、选题卡片（8 维评分 + 逐维证据锚）、证据视图；
+5. 对缺口/选题点「确认 / 否决 / 撤销」，导出或复制 Markdown。
 
-也可以把自己的摘要粘进「粘贴自定义文献」（标题一行 + 摘要正文，篇与篇之间空一行）。
+也可把自己的摘要粘进「粘贴自定义文献」（标题一行 + 摘要正文，篇间空一行）。
 
-## 4. 本地运行完整版
+## 5. 密钥安全（重点）
 
-前置条件：
+**仓库中不含任何密钥，也不存在任何可被他人借用的模型通道。**
 
-| 依赖 | 版本 | 用途 |
-| --- | --- | --- |
-| Node.js | ≥ 20 | 服务端与前端（**零第三方 npm 依赖**，全部内置模块） |
-| Python + PyMuPDF | 3.10+ | 可选，真实 PDF 文本抽取；不装则仅支持摘要/题录/引文导入 |
+| 层 | 机制 |
+| --- | --- |
+| 仓库 | `config.json`、`.env*`、`data/`、`uploads/` 均在 `.gitignore`；只留 `config.json.example`（密钥字段为空）；已开启 GitHub Secret scanning + Push protection，告警 0 |
+| 网页版 | 全部代码公开可见，`llm` 是拒绝调用的桩实现，浏览器内**不可能**发起模型请求，无任何计费风险 |
+| 服务版 | 以 `GAPSEEKER_OFFLINE=1 node server.js` 启动时，`lib/llm.js` 的 `resolveKey()` 第一行直接返回空值：不读环境变量、不读 `config.json`、不读任何本机配置，进程内不存在密钥 |
 
-```bash
-git clone https://github.com/zhangxin524/gapseeker-mvp.git
-cd gapseeker-mvp
-node server.js          # 或 npm start，默认 http://localhost:8230
-```
-
-端口与监听地址可用环境变量覆盖：`PORT`、`HOST`。
-
-## 5. 分析模式与密钥安全
-
-### 5.1 两种模式
-
-| 模式 | 触发条件 | 说明 |
-| --- | --- | --- |
-| **LLM 模式** | 检测到有效密钥且模型可达 | 逐篇结构化抽取，质量更高，产生 API 费用 |
-| **离线模式** | 无密钥 / 服务不可达 / 显式强制 | 本机启发式规则（「然而/仍缺乏/尚未/future work/remains open」等句式与矛盾对），秒级、零费用，界面明示 |
-
-### 5.2 密钥读取顺序（仅本地运行时生效）
-
-1. 环境变量 `DEEPSEEK_API_KEY`
-2. 仓库根目录 `config.json`（**已在 `.gitignore` 中，永不提交**）
-3. `%USERPROFILE%\.claude\settings.json` 的 `env` 块（只读不搬移）
-
-仓库内只保留 `config.json.example`，密钥字段为空。
-
-### 5.3 公开演示如何保证密钥安全
-
-- **GitHub Pages 版**：浏览器端代码全文公开，里面没有任何密钥，也不可能调用模型——`docs/engine.js` 里的 `llm` 是拒绝调用的桩实现；
-- **本地/服务器版**：以强制离线开关启动 `GAPSEEKER_OFFLINE=1 node server.js` 时，`lib/llm.js` 的 `resolveKey()` 第一行即返回空值，**不读环境变量、不读 config.json、不读任何本机配置**，进程内不存在密钥；
-- 仓库已开启 GitHub **Secret scanning** 与 **Push protection**，当前扫描告警为 0。
+本地自用时的密钥读取顺序（仅本机）：环境变量 `DEEPSEEK_API_KEY` → 仓库根 `config.json`（已 gitignore）→ `%USERPROFILE%\.claude\settings.json` 的 env 块（只读不搬移）。
 
 ## 6. 目录结构
 
 ```
 .
-├── server.js                 # 完整服务端入口（路由 / 任务 / 存储）
+├── server.js                    # 完整服务端入口（路由 / 任务 / 存储）
 ├── lib/
-│   ├── storage.js            # 项目/文献/结果 JSON 持久化
-│   ├── pdftext.js            # 调用 scripts/pdfextract.py 抽取 PDF 文本
-│   ├── parser.js             # BibTeX/RIS/CSV，GBK/UTF-8 编码探测
-│   ├── llm.js                # DeepSeek 调用 + 密钥解析 + 成本估算
-│   ├── extract.js            # 逐篇结构化抽取（LLM / 离线启发式）
-│   ├── gap.js                # 缺口识别（四分类、证据聚合、子串核验）
-│   ├── topic.js              # 选题生成（8 维评分 + 证据锚）
-│   └── export.js             # Markdown 导出
-├── public/                   # 服务版前端单页
-├── scripts/pdfextract.py     # PyMuPDF 文本抽取子进程
-├── docs/                     # GitHub Pages 静态演示（engine.js 由 lib 打包而来）
-├── tools/build-pages-engine.js  # 静态演示内核生成脚本
-├── tests/report.md           # 测试报告（11 条验收用例）
-├── .github/workflows/        # Pages 自动部署
-├── config.json.example
-└── data/                     # 运行时数据，已 gitignore
+│   ├── storage.js               # 项目/文献/结果 JSON 持久化
+│   ├── pdftext.js               # 调用 scripts/pdfextract.py 抽取 PDF 文本
+│   ├── parser.js                # BibTeX/RIS/CSV，GBK/UTF-8 编码探测
+│   ├── llm.js                   # DeepSeek 调用 + 密钥解析 + 成本估算
+│   ├── extract.js               # 逐篇结构化抽取（LLM / 离线启发式）
+│   ├── gap.js                   # 缺口识别（四分类、证据聚合、子串核验）
+│   ├── topic.js                 # 选题生成（8 维评分 + 证据锚）
+│   └── export.js                # Markdown 导出
+├── public/                      # 服务版前端单页
+├── docs/                        # 网页版（engine.js 由 lib 打包生成）
+│   └── 样例报告-30篇.md          # 真实导出样例
+├── tools/build-pages-engine.js  # 网页版内核生成脚本
+├── scripts/pdfextract.py        # PyMuPDF 文本抽取子进程
+├── tests/report.md              # 测试报告（11 条验收用例）
+├── .github/workflows/           # Pages 自动部署
+└── config.json.example
 ```
 
 ## 7. 测试情况
 
 完整报告见 [`tests/report.md`](tests/report.md)。对照 PRD v0.5 §5 适用验收条目（#1、#2、#4、#5、#6、#7、#8、#14、#15、#16、#17），**11 条用例全部 PASS**：缺口产出与证据核验、选题字段与值域、导出内容一致性、重启后数据可恢复、证据精确子串命中、无缺口时的中性返回、损坏/扫描版/加密 PDF 与坏行引文文件、性能与中文文案。
 
-静态演示版的回归：同一份 30 篇示例集分析结果为 **12 条缺口 / 4 个选题**，与 Node 服务版 API 返回结果一致。
+网页版回归：同一份 30 篇示例集，浏览器端与 Node 服务端结果一致（12 条缺口 / 4 个选题）。
 
 ## 8. 已知限制
 
-- 静态演示版为离线启发式 + 摘要级文本，不含 PDF 解析与 LLM 调用；
-- 无登录与多用户隔离，数据存在浏览器 localStorage，仅供演示；
-- 八维评分依据的证据锚取自缺口真实证据，但「逐维对应关系」在 MVP 中按下标轮换，语义更严格的匹配属二期。
+- 网页版为离线启发式 + 摘要级文本，不含 PDF 解析与 LLM 调用；LLM 路径因测试环境无外网/无密钥，未做端到端验证；
+- 无登录与多用户隔离，网页版数据存于浏览器 localStorage，仅作演示；
+- 8 维评分的证据锚取自缺口真实证据，但「逐维对应」在 MVP 中按下标轮换，语义严格匹配属二期；
+- 无 SLA 承诺。
 
 ## 9. 版本
 
 - v0.3 ｜ 2026-12-06 ｜ 与 PRD v0.5 同步，三权分立（Dev → Test → Accept → 用户终裁）验收通过
-- v0.3.1 ｜ 2026-12-08 ｜ 发布 GitHub Pages 静态演示版（`docs/`），修复「演示链接打不开」的交付方式问题
+- v0.3.1 ｜ 2026-12-08 ｜ 交付形态改为 GitHub 仓库内容 + Pages 静态演示，修复「临时隧道链接打不开」的问题
+- v0.3.2 ｜ 2026-12-09 ｜ README 增补真实运行效果、导出样例与密钥隔离说明
